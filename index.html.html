@@ -1,0 +1,2510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#141414" />
+  <title>AF Mecânica Pesada — App Android</title>
+  <!-- html2pdf para gerar o arquivo .pdf real do Orçamento / Recibo / OS para enviar no WhatsApp -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    /* ==========================================================================
+       VARIÁVEIS E IDENTIDADE VISUAL (AF MECÂNICA PESADA + MATERIAL ANDROID)
+       ========================================================================== */
+    :root {
+      --bg-desktop: #09090b;
+      --bg-app: #121214;
+      --bg-surface: #1c1c20;
+      --bg-surface-2: #26262c;
+      --border-color: #2f2f37;
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --brand-yellow: #f59e0b;
+      --brand-yellow-bright: #facc15;
+      --brand-silver: #d4d4d8;
+      --status-green: #10b981;
+      --status-green-bg: rgba(16, 185, 129, 0.14);
+      --status-amber: #f59e0b;
+      --status-amber-bg: rgba(245, 158, 11, 0.14);
+      --status-red: #ef4444;
+      --status-red-bg: rgba(239, 68, 68, 0.14);
+      --status-blue: #3b82f6;
+      --status-blue-bg: rgba(59, 130, 246, 0.14);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-desktop);
+      color: var(--text-primary);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       MOLDURA ANDROID RESPONSIVA (TELA CHEIA NO CELULAR / FRAME NO PC)
+       ========================================================================== */
+    .android-shell {
+      width: 100%;
+      max-width: 440px;
+      height: 100vh;
+      background-color: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      transition: max-width 0.25s ease, height 0.25s ease, border-radius 0.25s ease;
+    }
+
+    @media (min-width: 520px) {
+      .android-shell {
+        height: 92vh;
+        max-height: 880px;
+        border-radius: 34px;
+        border: 6px solid #27272a;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 0 1px #3f3f46;
+      }
+      .android-shell.desktop-expanded {
+        max-width: 1120px;
+        height: 94vh;
+        max-height: 960px;
+        border-radius: 20px;
+        border-width: 2px;
+      }
+    }
+
+    /* Barra de Status Android simulada */
+    .android-status-bar {
+      background-color: #141416;
+      padding: 6px 18px 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .android-status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ==========================================================================
+       CABEÇALHO DO APP (APP TOP BAR)
+       ========================================================================== */
+    .app-header {
+      background: linear-gradient(180deg, #18181b 0%, #141416 100%);
+      padding: 10px 16px 12px;
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo-wrap {
+      width: 44px;
+      height: 44px;
+      background: #1a1a1d;
+      border: 1.5px solid #33333b;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      line-height: 1.1;
+      color: #ffffff;
+    }
+
+    .brand-title span {
+      color: var(--brand-yellow-bright);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      margin-top: 8px;
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .sync-pill.local {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fbbf24;
+    }
+
+    .sync-pill.cloud {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #34d399;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .sync-pill.local .sync-dot { background: #f59e0b; }
+    .sync-pill.cloud .sync-dot { background: #10b981; box-shadow: 0 0 8px #10b981; }
+
+    .icon-btn {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pc-expand-btn {
+      display: none;
+    }
+
+    @media (min-width: 520px) {
+      .pc-expand-btn {
+        display: flex;
+      }
+    }
+
+    /* Seletor de Perfil (Oficina/Mecânico vs Cliente) */
+    .role-switcher {
+      margin-top: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 4px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .role-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .role-btn.active {
+      background: var(--brand-yellow);
+      color: #111111;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+    }
+
+    .client-selector-bar {
+      margin-top: 8px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+    }
+
+    .client-selector-bar.visible {
+      display: flex;
+    }
+
+    .client-selector-bar select {
+      background: #18181b;
+      color: #fff;
+      border: 1px solid #3f3f46;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    /* ==========================================================================
+       ÁREA PRINCIPAL ROLÁVEL (ANDROID VIEWPORT)
+       ========================================================================== */
+    .app-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 14px 92px;
+      scroll-behavior: smooth;
+    }
+
+    .app-content::-webkit-scrollbar {
+      width: 5px;
+    }
+    .app-content::-webkit-scrollbar-thumb {
+      background: #3f3f46;
+      border-radius: 10px;
+    }
+
+    /* Resumo KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .kpi-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-primary);
+    }
+
+    .btn-small-primary {
+      background: var(--brand-yellow);
+      color: #111;
+      border: none;
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Cards de Máquinas e OS */
+    .cards-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .desktop-expanded .cards-list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .machine-prefix {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--brand-yellow-bright);
+      background: rgba(250, 204, 21, 0.12);
+      padding: 2px 7px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.25;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      letter-spacing: 0.3px;
+    }
+
+    .badge-green { background: var(--status-green-bg); color: var(--status-green); border: 1px solid rgba(16,185,129,0.3); }
+    .badge-amber { background: var(--status-amber-bg); color: var(--status-amber); border: 1px solid rgba(245,158,11,0.3); }
+    .badge-red   { background: var(--status-red-bg);   color: var(--status-red);   border: 1px solid rgba(239,68,68,0.3); }
+    .badge-blue  { background: var(--status-blue-bg);  color: var(--status-blue);  border: 1px solid rgba(59,130,246,0.3); }
+
+    /* Barra de Progresso Preventiva */
+    .meter-box {
+      background: #141417;
+      border: 1px solid #27272e;
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+
+    .meter-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: #27272e;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 4px;
+    }
+
+    .btn-action {
+      flex: 1;
+      min-width: 110px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-action:active {
+      transform: scale(0.98);
+    }
+
+    .btn-action.accent {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: var(--brand-yellow-bright);
+    }
+
+    .btn-action.pdf {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #34d399;
+    }
+
+    .btn-action.danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #f87171;
+      flex: 0 0 auto;
+      min-width: auto;
+      padding: 8px 11px;
+    }
+
+    /* Checklist Mobile */
+    .checklist-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .checklist-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chk-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .chk-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface-2);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .chk-btn.ok.selected {
+      background: var(--status-green);
+      color: #052e16;
+      border-color: var(--status-green);
+    }
+
+    .chk-btn.fail.selected {
+      background: var(--status-red);
+      color: #ffffff;
+      border-color: var(--status-red);
+    }
+
+    /* ==========================================================================
+       FLOATING ACTION BUTTON (FAB ANDROID) + BARRA DE NAVEGAÇÃO INFERIOR
+       ========================================================================== */
+    .android-fab {
+      position: absolute;
+      right: 16px;
+      bottom: 76px;
+      background: var(--brand-yellow);
+      color: #111111;
+      border: none;
+      border-radius: 16px;
+      padding: 13px 18px;
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.45);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 20;
+    }
+
+    .android-fab:active {
+      transform: scale(0.95);
+    }
+
+    .android-bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: #161619;
+      border-top: 1px solid var(--border-color);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 25;
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .nav-item.active {
+      color: var(--brand-yellow-bright);
+    }
+
+    .nav-pill {
+      padding: 3px 14px;
+      border-radius: 999px;
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-item.active .nav-pill {
+      background: rgba(245, 158, 11, 0.18);
+    }
+
+    /* ==========================================================================
+       MODAIS / BOTTOM SHEETS ANDROID
+       ========================================================================== */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 520px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-sheet {
+      background: #1c1c21;
+      border-top: 1px solid #3f3f46;
+      width: 100%;
+      max-height: 90%;
+      border-radius: 24px 24px 0 0;
+      padding: 18px 16px 24px;
+      overflow-y: auto;
+      animation: slideUp 0.22s ease-out;
+    }
+
+    @media (min-width: 520px) {
+      .modal-sheet {
+        max-width: 480px;
+        border-radius: 22px;
+        border: 1px solid #3f3f46;
+      }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      background: #3f3f46;
+      border-radius: 99px;
+      margin: 0 auto 14px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 900;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-group {
+      margin-bottom: 11px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      background: #121215;
+      border: 1px solid #32323a;
+      color: #ffffff;
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--brand-yellow);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .btn-cancel {
+      flex: 1;
+      background: #27272e;
+      color: #e4e4e7;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-submit {
+      flex: 2;
+      background: var(--brand-yellow);
+      color: #111111;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       DOCUMENTO DE ORDEM DE SERVIÇO (VISUALIZAÇÃO E IMPRESSÃO PDF)
+       ========================================================================== */
+    .pdf-paper {
+      background: #ffffff;
+      color: #111827;
+      border-radius: 12px;
+      padding: 18px;
+      font-size: 12px;
+      line-height: 1.45;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    .pdf-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #111827;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+
+    .pdf-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pdf-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #f3f4f6;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+
+    .pdf-box {
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .pdf-box-title {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #4b5563;
+      margin-bottom: 4px;
+    }
+
+    .pdf-signatures {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 26px;
+      text-align: center;
+      font-size: 11px;
+    }
+
+    .pdf-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 11px;
+    }
+
+    .pdf-table th {
+      background: #e5e7eb;
+      color: #111827;
+      font-weight: 800;
+      text-align: left;
+      padding: 6px 8px;
+      border: 1px solid #9ca3af;
+      text-transform: uppercase;
+      font-size: 10px;
+    }
+
+    .pdf-table td {
+      padding: 7px 8px;
+      border: 1px solid #d1d5db;
+      color: #111827;
+      vertical-align: top;
+    }
+
+    .sig-line {
+      border-top: 1px solid #374151;
+      padding-top: 4px;
+    }
+
+    /* Toast Android (Snackbar) */
+    .android-toast {
+      position: absolute;
+      bottom: 78px;
+      left: 16px;
+      right: 16px;
+      background: #27272a;
+      color: #ffffff;
+      border: 1px solid #3f3f46;
+      border-left: 4px solid var(--brand-yellow);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+      z-index: 80;
+      display: none;
+    }
+
+    .android-toast.show {
+      display: block;
+      animation: slideUp 0.2s ease;
+    }
+
+    /* ==========================================================================
+       REGRAS DE IMPRESSÃO / EXPORTAÇÃO PDF LIMPA (@media print)
+       ========================================================================== */
+    @media print {
+      body {
+        background: #ffffff !important;
+        display: block !important;
+      }
+      .android-shell {
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+      }
+      .android-status-bar,
+      .app-header,
+      .app-content,
+      .android-fab,
+      .android-bottom-nav,
+      .no-print {
+        display: none !important;
+      }
+      #modal-pdf {
+        position: static !important;
+        display: block !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      #modal-pdf .modal-sheet {
+        max-width: 100% !important;
+        max-height: none !important;
+        border: none !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      .pdf-paper {
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="android-shell" id="android-shell">
+    <!-- Barra de Status Android -->
+    <div class="android-status-bar">
+      <span id="android-clock">16:30</span>
+      <span>AF MECÂNICA PESADA • 5G</span>
+      <div class="android-status-icons">
+        <span>▲</span>
+        <span>●</span>
+        <span>100% 🔋</span>
+      </div>
+    </div>
+
+    <!-- Cabeçalho do Aplicativo -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand-box">
+          <!-- Logo Oficial SVG AF Mecânica Pesada -->
+          <div class="brand-logo-wrap">
+            <svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+              <!-- Engrenagem superior prata -->
+              <path d="M24,62 A36,36 0 0,1 86,36 L80,42 A28,28 0 0,0 32,62 Z" fill="#D4D4D8"/>
+              <rect x="55" y="18" width="10" height="9" rx="1.5" fill="#D4D4D8"/>
+              <rect x="36" y="23" width="9" height="9" rx="1.5" transform="rotate(-30 36 23)" fill="#D4D4D8"/>
+              <rect x="21" y="38" width="9" height="9" rx="1.5" transform="rotate(-60 21 38)" fill="#D4D4D8"/>
+              <rect x="16" y="56" width="9" height="9" rx="1.5" fill="#D4D4D8"/>
+              <!-- Engrenagem inferior amarela -->
+              <path d="M32,74 A28,28 0 0,0 82,78 L88,84 A36,36 0 0,1 25,79 Z" fill="#FACC15"/>
+              <rect x="55" y="93" width="10" height="9" rx="1.5" fill="#FACC15"/>
+              <rect x="72" y="88" width="9" height="9" rx="1.5" transform="rotate(-30 72 88)" fill="#FACC15"/>
+              <!-- Chave de boca -->
+              <path d="M74,30 C80,24 90,26 93,33 L85,41 L89,45 L97,37 C101,44 97,53 90,56 L45,92 C39,98 29,96 26,89 L34,81 L30,77 L22,85 C18,78 22,69 29,66 Z" fill="#A1A1AA"/>
+              <path d="M45,92 C39,98 29,96 26,89 L34,81 L30,77 L22,85 C18,78 22,69 29,66 L48,66 L54,84 Z" fill="#FACC15"/>
+              <!-- Letra A Prata -->
+              <path d="M49,34 L61,34 L76,78 L65,78 L62,68 L48,68 L45,78 L34,78 Z M55,45 L50,60 L60,60 Z" fill="#F4F4F5" stroke="#18181B" stroke-width="2"/>
+              <!-- Letra F Amarela -->
+              <path d="M75,34 L103,34 L103,44 L86,44 L86,52 L100,52 L100,61 L86,61 L86,78 L75,78 Z" fill="#FACC15" stroke="#18181B" stroke-width="2"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">AF <span>MECÂNICA PESADA</span></div>
+            <div class="brand-sub">Linha Amarela • Fora de Estrada • Rodoviário</div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="icon-btn" onclick="openCloudModal()" title="Configurar Sincronização em Nuvem">☁️</button>
+          <button class="icon-btn pc-expand-btn" onclick="toggleDesktopExpand()" title="Expandir/Compactar tela no PC">⛶</button>
+          <button class="icon-btn" onclick="resetDemoData()" title="Restaurar dados de exemplo">↻</button>
+        </div>
+      </div>
+
+      <!-- Indicador de Sincronização (Nuvem vs Local) -->
+      <button type="button" class="sync-pill local" id="sync-status-pill" onclick="openCloudModal()">
+        <span style="display:flex; align-items:center; gap:6px;">
+          <span class="sync-dot"></span>
+          <span id="sync-status-text">Modo Local (Offline)</span>
+        </span>
+        <span style="text-decoration:underline; font-size:10px;">Configurar Nuvem ⚙</span>
+      </button>
+
+      <!-- Alternador de Perfil: Oficina/Mecânico vs Cliente -->
+      <div class="role-switcher">
+        <button class="role-btn active" id="role-mecanico" onclick="setRole('mecanico')">
+          🔧 Oficina / Mecânico
+        </button>
+        <button class="role-btn" id="role-cliente" onclick="setRole('cliente')">
+          👷 Acesso Cliente
+        </button>
+      </div>
+
+      <!-- Filtro de Cliente quando está no Modo Cliente -->
+      <div class="client-selector-bar" id="client-bar">
+        <span>Empresa Cliente:</span>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <select id="client-select" onchange="renderApp()"></select>
+          <button type="button" class="icon-btn" style="width:28px; height:28px; font-size:12px; color:#f87171; border-color:rgba(239,68,68,0.4);" onclick="confirmarExcluirCliente()" title="Apagar Cliente e suas máquinas">🗑️</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Conteúdo Principal do App -->
+    <main class="app-content" id="app-content"></main>
+
+    <!-- Botão Flutuante Android (+ Nova OS) -->
+    <button class="android-fab" onclick="openModalNovaOS()">
+      <span>＋</span>
+      <span id="fab-label">Nova OS</span>
+    </button>
+
+    <!-- Barra de Navegação Inferior Android -->
+    <nav class="android-bottom-nav">
+      <button class="nav-item active" data-tab="frota" onclick="switchTab('frota')">
+        <div class="nav-pill">🚜</div>
+        <span>Frota</span>
+      </button>
+      <button class="nav-item" data-tab="os" onclick="switchTab('os')">
+        <div class="nav-pill">📋</div>
+        <span>Ordens (OS)</span>
+      </button>
+      <button class="nav-item" data-tab="checklist" onclick="switchTab('checklist')">
+        <div class="nav-pill">✅</div>
+        <span>Checklist</span>
+      </button>
+      <button class="nav-item" data-tab="pdf" onclick="switchTab('pdf')">
+        <div class="nav-pill">📄</div>
+        <span>Relatórios PDF</span>
+      </button>
+    </nav>
+
+    <!-- Snackbar / Toast Android -->
+    <div class="android-toast" id="android-toast"></div>
+
+    <!-- ========================================================================
+         MODAL 1: NOVA ORDEM DE SERVIÇO
+         ======================================================================== -->
+    <div class="modal-backdrop" id="modal-nova-os">
+      <div class="modal-sheet">
+        <div class="sheet-handle"></div>
+        <div class="modal-title">
+          <span id="modal-os-heading">Nova Ordem de Serviço</span>
+          <button class="icon-btn" onclick="closeModal('modal-nova-os')">✕</button>
+        </div>
+
+        <form onsubmit="salvarNovaOS(event)">
+          <div class="form-group">
+            <label>Equipamento / Máquina</label>
+            <select class="form-control" id="os-machine" required></select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tipo de Documento</label>
+              <select class="form-control" id="os-tipo">
+                <option value="Orçamento">Orçamento de Serviço</option>
+                <option value="Corretiva">OS Corretiva (Quebra/Falha)</option>
+                <option value="Preventiva">OS Preventiva (Revisão)</option>
+                <option value="Recibo">Recibo de Serviço</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Prioridade</label>
+              <select class="form-control" id="os-prioridade">
+                <option value="Alta">Alta (Máquina Parada)</option>
+                <option value="Média" selected>Média</option>
+                <option value="Normal">Normal</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>CNPJ / CPF do Cliente</label>
+              <input type="text" class="form-control" id="os-cliente-doc" placeholder="Ex: 17.980.404/0001-91" />
+            </div>
+            <div class="form-group">
+              <label>Quantidade (Qtd)</label>
+              <input type="text" class="form-control" id="os-qtd" value="1 un" placeholder="Ex: 1 un / 4 h" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Endereço / Local da Obra do Cliente</label>
+            <input type="text" class="form-control" id="os-cliente-end" placeholder="Ex: Estrada Buriti Olho D'água, SN, Zona Rural..." />
+          </div>
+
+          <div class="form-group">
+            <label>Descrição do Serviço / Orçamento</label>
+            <textarea class="form-control" id="os-descricao" rows="3" placeholder="Ex: Equipamento SY870Pro: instalação de turbina, limpeza no sistema de admissão e instalação do intercooler..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Peças e Filtros Inclusos</label>
+            <input type="text" class="form-control" id="os-pecas" placeholder="Ex: Turbina, juntas, mangotes e abraçadeiras" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Mecânico Responsável</label>
+              <input type="text" class="form-control" id="os-mecanico" value="Absalão Santana" />
+            </div>
+            <div class="form-group">
+              <label>Valor Total (R$)</label>
+              <input type="text" class="form-control" id="os-valor" placeholder="Ex: 4.000,00" />
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn-cancel" onclick="closeModal('modal-nova-os')">Cancelar</button>
+            <button type="submit" class="btn-submit">Salvar Ordem de Serviço</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         MODAL 2: ATUALIZAR HORÍMETRO / KM
+         ======================================================================== -->
+    <div class="modal-backdrop" id="modal-horimetro">
+      <div class="modal-sheet">
+        <div class="sheet-handle"></div>
+        <div class="modal-title">
+          <span>Atualizar Leitura (H / KM)</span>
+          <button class="icon-btn" onclick="closeModal('modal-horimetro')">✕</button>
+        </div>
+        <form onsubmit="salvarHorimetro(event)">
+          <input type="hidden" id="hor-machine-id" />
+          <p id="hor-machine-name" style="font-size:13px; color:#a1a1aa; margin-bottom:12px;"></p>
+
+          <div class="form-group">
+            <label id="hor-label">Novo Horímetro / KM Atual</label>
+            <input type="number" class="form-control" id="hor-valor" required />
+          </div>
+
+          <div class="form-group" style="display:flex; align-items:center; gap:8px; margin-top:8px;">
+            <input type="checkbox" id="hor-reset-rev" style="width:18px; height:18px;" />
+            <label for="hor-reset-rev" style="margin:0; font-size:12px; text-transform:none; color:#f4f4f5;">
+              Revisão preventiva realizada agora (programar próximo ciclo)
+            </label>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn-cancel" onclick="closeModal('modal-horimetro')">Cancelar</button>
+            <button type="submit" class="btn-submit">Confirmar Leitura</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         MODAL 3: CADASTRAR NOVA MÁQUINA
+         ======================================================================== -->
+    <div class="modal-backdrop" id="modal-nova-maquina">
+      <div class="modal-sheet">
+        <div class="sheet-handle"></div>
+        <div class="modal-title">
+          <span>Cadastrar Equipamento</span>
+          <button class="icon-btn" onclick="closeModal('modal-nova-maquina')">✕</button>
+        </div>
+        <form onsubmit="salvarNovaMaquina(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Prefixo / Frota</label>
+              <input type="text" class="form-control" id="maq-prefixo" placeholder="Ex: ESC-04" required />
+            </div>
+            <div class="form-group">
+              <label>Categoria</label>
+              <select class="form-control" id="maq-tipo">
+                <option value="Escavadeira Hidráulica">Escavadeira Hidráulica</option>
+                <option value="Retroescavadeira">Retroescavadeira</option>
+                <option value="Pá Carregadeira">Pá Carregadeira</option>
+                <option value="Rolo Compactador">Rolo Compactador</option>
+                <option value="Caminhão Fora de Estrada">Caminhão Fora de Estrada</option>
+                <option value="Caminhão Rodoviário">Caminhão Rodoviário</option>
+                <option value="Motoniveladora / Trator">Motoniveladora / Trator</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Marca e Modelo</label>
+            <input type="text" class="form-control" id="maq-modelo" placeholder="Ex: Caterpillar 320D2" required />
+          </div>
+
+          <div class="form-group">
+            <label>Número de Série / Chassi</label>
+            <input type="text" class="form-control" id="maq-serie" placeholder="Ex: CAT0320DCZ104892" />
+          </div>
+
+          <div class="form-group">
+            <label>Cliente / Proprietário</label>
+            <input type="text" class="form-control" id="maq-cliente" placeholder="Ex: Construtora Vale Verde" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Medição</label>
+              <select class="form-control" id="maq-unidade">
+                <option value="h">Horímetro (Horas)</option>
+                <option value="km">Hodômetro (KM)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Leitura Atual</label>
+              <input type="number" class="form-control" id="maq-atual" placeholder="Ex: 4200" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Intervalo de Revisão (ex: 250h ou 10000km)</label>
+            <input type="number" class="form-control" id="maq-intervalo" value="250" required />
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn-cancel" onclick="closeModal('modal-nova-maquina')">Cancelar</button>
+            <button type="submit" class="btn-submit">Cadastrar Máquina</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         MODAL 4: VISUALIZAÇÃO E ENVIO EM PDF DA ORDEM DE SERVIÇO
+         ======================================================================== -->
+    <div class="modal-backdrop" id="modal-pdf">
+      <div class="modal-sheet">
+        <div class="sheet-handle no-print"></div>
+        <div class="modal-title no-print">
+          <span>Documento em PDF (Orçamento / OS)</span>
+          <button class="icon-btn" onclick="closeModal('modal-pdf')">✕</button>
+        </div>
+
+        <!-- Folha A4 Padrão AF Mecânica Pesada -->
+        <div class="pdf-paper" id="pdf-document">
+          <div class="pdf-header">
+            <div class="pdf-brand">
+              <div style="width:48px; height:48px; background:#18181b; border-radius:8px; padding:4px; flex-shrink:0;">
+                <svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M24,62 A36,36 0 0,1 86,36 L80,42 A28,28 0 0,0 32,62 Z" fill="#D4D4D8"/>
+                  <path d="M32,74 A28,28 0 0,0 82,78 L88,84 A36,36 0 0,1 25,79 Z" fill="#FACC15"/>
+                  <path d="M49,34 L61,34 L76,78 L65,78 L62,68 L48,68 L45,78 L34,78 Z M55,45 L50,60 L60,60 Z" fill="#F4F4F5"/>
+                  <path d="M75,34 L103,34 L103,44 L86,44 L86,52 L100,52 L100,61 L86,61 L86,78 L75,78 Z" fill="#FACC15"/>
+                </svg>
+              </div>
+              <div>
+                <div style="font-weight:900; font-size:14px; color:#111827;">Absalão Santana Da Silva Freitas</div>
+                <div style="font-size:10px; font-weight:800; color:#b45309;">AF MECÂNICA PESADA</div>
+                <div style="font-size:10px; color:#374151;">(65) 99649-8114 • absalaosantana123@gmail.com</div>
+                <div style="font-size:10px; color:#374151;">Rua Canta Galo, 5, Santa Isabel, Várzea Grande, MT - CEP: 78150-752</div>
+              </div>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <div id="pdf-os-id" style="font-weight:900; font-size:15px; color:#111827;">Nº 1025</div>
+              <div id="pdf-doc-tipo" style="font-size:10px; font-weight:800; color:#111827; background:#fef08a; padding:2px 6px; border-radius:4px; display:inline-block; margin-top:2px;">ORÇAMENTO</div>
+            </div>
+          </div>
+
+          <div style="font-size:11px; line-height:1.5; margin-bottom:10px; color:#111827;">
+            <div><strong>Data:</strong> <span id="pdf-os-data"></span> &nbsp;|&nbsp; <strong>Status:</strong> <span id="pdf-status"></span></div>
+            <div><strong>Cliente:</strong> <span id="pdf-cliente"></span></div>
+            <div id="pdf-cliente-doc-row"><strong>CNPJ / CPF:</strong> <span id="pdf-cliente-doc"></span></div>
+            <div id="pdf-cliente-end-row"><strong>Endereço:</strong> <span id="pdf-cliente-end"></span></div>
+            <div><strong>Equipamento:</strong> <span id="pdf-equipamento"></span> <span id="pdf-serie" style="font-weight:700;"></span> &nbsp;|&nbsp; <strong>Leitura:</strong> <span id="pdf-leitura"></span></div>
+          </div>
+
+          <!-- Tabela Discriminada Estilo Orçamento / Recibo -->
+          <table class="pdf-table">
+            <thead>
+              <tr>
+                <th style="width:54%;">Descrição do Serviço / Peças</th>
+                <th style="width:17%;">Valor</th>
+                <th style="width:12%;">Qtd</th>
+                <th style="width:17%;">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div id="pdf-descricao" style="font-weight:600;"></div>
+                  <div id="pdf-pecas-wrap" style="font-size:10px; color:#4b5563; margin-top:4px;"></div>
+                </td>
+                <td id="pdf-valor-unit"></td>
+                <td id="pdf-qtd">1 un</td>
+                <td id="pdf-valor" style="font-weight:800;"></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-top:8px; font-size:11px;">
+            <div style="color:#4b5563; max-width:60%;">
+              <strong>Técnico Responsável:</strong> <span id="pdf-mecanico"></span><br/>
+              <span id="pdf-rodape-obs">Orçamento válido por 10 dias. Sujeito à aprovação do cliente.</span>
+            </div>
+            <div style="text-align:right; color:#111827;">
+              <div>Valor Total: <strong id="pdf-total-resumo">R$ 0,00</strong></div>
+              <div style="font-size:13px; margin-top:2px;">Valor Final: <strong id="pdf-final-resumo">R$ 0,00</strong></div>
+            </div>
+          </div>
+
+          <div class="pdf-signatures">
+            <div class="sig-line">
+              <strong>Absalão Santana Da Silva Freitas</strong><br/>CPF: 064.627.461-90 • AF Mecânica Pesada
+            </div>
+            <div class="sig-line">
+              <strong id="pdf-sig-cliente">Cliente / Operador</strong><br/>Assinatura / Aprovação
+            </div>
+          </div>
+        </div>
+
+        <!-- Botões de Ação PDF / WhatsApp -->
+        <div class="modal-footer no-print" style="flex-direction:column; gap:8px;">
+          <div style="display:flex; gap:8px;">
+            <button type="button" id="btn-share-pdf-real" class="btn-submit" style="flex:1; background:#10b981; color:#052e16;" onclick="gerarECompartilharArquivoPDF(true)">
+              📲 Enviar Arquivo PDF no WhatsApp
+            </button>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-cancel" onclick="closeModal('modal-pdf')">Fechar</button>
+            <button type="button" id="btn-download-pdf-real" class="btn-submit" style="flex:1;" onclick="gerarECompartilharArquivoPDF(false)">
+              📥 Baixar Arquivo PDF
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         MODAL 5: CONFIGURAÇÃO DE SINCRONIZAÇÃO NA NUVEM (MULTI-DISPOSITIVO)
+         ======================================================================== -->
+    <div class="modal-backdrop" id="modal-cloud">
+      <div class="modal-sheet">
+        <div class="sheet-handle"></div>
+        <div class="modal-title">
+          <span>☁️ Sincronização em Tempo Real</span>
+          <button class="icon-btn" onclick="closeModal('modal-cloud')">✕</button>
+        </div>
+
+        <p style="font-size:12px; color:#a1a1aa; line-height:1.45; margin-bottom:12px;">
+          Cole abaixo a configuração do seu projeto gratuito no <strong>Firebase (Firestore)</strong>. Assim que salvar e publicar no Netlify, todas as máquinas, checklists e Ordens de Serviço sincronizam ao vivo entre seu celular, mecânicos e clientes.
+        </p>
+
+        <div class="form-group">
+          <label>Objeto firebaseConfig (JSON ou código do console)</label>
+          <textarea class="form-control" id="cloud-config-input" rows="6" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "seu-app.firebaseapp.com",
+  "projectId": "seu-app",
+  "storageBucket": "seu-app.appspot.com",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abcdef"
+}'></textarea>
+        </div>
+
+        <div id="cloud-feedback" style="font-size:12px; margin-bottom:10px; color:#facc15;"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" onclick="disconnectCloud()">Usar Modo Local</button>
+          <button type="button" class="btn-submit" onclick="saveCloudConfig()">Conectar Nuvem</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         MODAL 6: CONFIRMAÇÃO PARA APAGAR EQUIPAMENTO OU CLIENTE
+         ======================================================================== -->
+    <div class="modal-backdrop" id="modal-confirm-delete">
+      <div class="modal-sheet">
+        <div class="sheet-handle"></div>
+        <div class="modal-title">
+          <span id="del-modal-title" style="color:#f87171;">Confirmar Exclusão</span>
+          <button class="icon-btn" onclick="closeModal('modal-confirm-delete')">✕</button>
+        </div>
+        <p id="del-modal-desc" style="font-size:13px; color:#e4e4e7; line-height:1.5; margin-bottom:16px;"></p>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" onclick="closeModal('modal-confirm-delete')">Cancelar</button>
+          <button type="button" class="btn-submit" style="background:#ef4444; color:#ffffff;" onclick="executarExclusao()">🗑️ Apagar Definitivamente</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module">
+    import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* ==========================================================================
+       ESTADO INICIAL E DADOS REALISTAS (AF MECÂNICA PESADA)
+       ========================================================================== */
+    const STORAGE_KEY = 'af_mecanica_pesada_v1';
+    const CLOUD_CONFIG_KEY = 'af_mecanica_cloud_cfg_v1';
+    const APP_ID = typeof __app_id !== 'undefined' ? __app_id : 'af-mecanica-pesada';
+
+    const DEFAULT_DATA = {
+      machines: [
+        {
+          id: 'm1',
+          prefixo: 'ESC-01',
+          tipo: 'Escavadeira Hidráulica',
+          modelo: 'SANY SY215C',
+          numeroSerie: 'SY0215C89412',
+          cliente: 'Terraplanagem Mato Grosso',
+          unidade: 'h',
+          atual: 3480,
+          proximaRevisao: 3500,
+          intervalo: 250
+        },
+        {
+          id: 'm2',
+          prefixo: 'CAR-02',
+          tipo: 'Pá Carregadeira',
+          modelo: 'Caterpillar 938K',
+          numeroSerie: 'CAT0938KLS04519',
+          cliente: 'Mineração Serra Dourada',
+          unidade: 'h',
+          atual: 5290,
+          proximaRevisao: 5250,
+          intervalo: 250
+        },
+        {
+          id: 'm3',
+          prefixo: 'CFE-01',
+          tipo: 'Caminhão Fora de Estrada',
+          modelo: 'Volvo A40G Articulado',
+          numeroSerie: 'VCE0A40GJ0078123',
+          cliente: 'Mineração Serra Dourada',
+          unidade: 'h',
+          atual: 6120,
+          proximaRevisao: 6500,
+          intervalo: 500
+        },
+        {
+          id: 'm4',
+          prefixo: 'ROD-07',
+          tipo: 'Caminhão Rodoviário',
+          modelo: 'Scania R450 6x4',
+          numeroSerie: '9BSR6X400N3984512',
+          cliente: 'Transportadora Pantanal',
+          unidade: 'km',
+          atual: 148900,
+          proximaRevisao: 150000,
+          intervalo: 10000
+        }
+      ],
+      workOrders: [
+        {
+          id: 'OS-1024',
+          machineId: 'm2',
+          tipo: 'Preventiva',
+          prioridade: 'Alta',
+          status: 'Em Andamento',
+          data: '08/12/2026',
+          leitura: '5.290 h',
+          descricao: 'Revisão preventiva de 5.250h vencida: troca de óleo do motor diesel, filtros lubrificantes, filtro separador de água e inspeção de pinos e buchas da caçamba.',
+          pecas: '2x Filtro Óleo Motor, 1x Filtro Racor, 28L Óleo 15W40 CK-4',
+          mecanico: 'Carlos (AF Mecânica)',
+          valor: '3.450,00'
+        },
+        {
+          id: 'OS-1023',
+          machineId: 'm1',
+          tipo: 'Corretiva',
+          prioridade: 'Alta',
+          status: 'Aberta',
+          data: '08/12/2026',
+          leitura: '3.480 h',
+          descricao: 'Vazamento de óleo hidráulico na mangueira de alta pressão do cilindro do braço e perda de força no giro.',
+          pecas: '1x Mangueira Hidráulica 3/4" 4SP, 4x Anéis O-ring, 20L Óleo Hidráulico 68',
+          mecanico: 'Equipe AF Mecânica',
+          valor: '1.980,00'
+        },
+        {
+          id: 'OS-1022',
+          machineId: 'm4',
+          tipo: 'Preventiva',
+          prioridade: 'Normal',
+          status: 'Concluída',
+          data: '05/12/2026',
+          leitura: '148.900 km',
+          descricao: 'Revisão sistema de freios, regulagem de cuícas, troca de lonas traseiras e verificação de cubos de roda.',
+          pecas: 'Jogo Lonas Freio Traseiro, 2x Retentores Cubo',
+          mecanico: 'André (AF Mecânica)',
+          valor: '2.600,00'
+        }
+      ],
+      checklist: [
+        { id: 'c1', item: 'Nível de Óleo do Motor & Vazamentos', status: 'ok' },
+        { id: 'c2', item: 'Sistema Hidráulico (Mangueiras e Cilindros)', status: 'ok' },
+        { id: 'c3', item: 'Material Rodante (Esteiras / Pneus)', status: 'ok' },
+        { id: 'c4', item: 'Sistema de Freios, Direção e Articulação', status: 'ok' },
+        { id: 'c5', item: 'Arrefecimento, Correias e Painel de Alertas', status: 'ok' }
+      ]
+    };
+
+    let state = loadLocalState();
+    let currentTab = 'frota';
+    let currentRole = 'mecanico';
+    let currentPdfOS = null;
+    let pendingDeleteAction = null;
+    let workshopClientFilter = 'ALL';
+
+    // Variáveis de controle da nuvem (Firestore)
+    let firebaseAppInstance = null;
+    let db = null;
+    let auth = null;
+    let cloudUser = null;
+    let isCloudConnected = false;
+    let unsubMachines = null;
+    let unsubOS = null;
+    let unsubChecklist = null;
+
+    function loadLocalState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function updateSyncUI(connected, detailText = '') {
+      isCloudConnected = connected;
+      const pill = document.getElementById('sync-status-pill');
+      const text = document.getElementById('sync-status-text');
+      if (!pill || !text) return;
+
+      if (connected) {
+        pill.className = 'sync-pill cloud';
+        text.textContent = detailText || 'Modo Nuvem Ativo (Sincronizado)';
+      } else {
+        pill.className = 'sync-pill local';
+        text.textContent = detailText || 'Modo Local (Offline)';
+      }
+    }
+
+    /* ==========================================================================
+       CONEXÃO COM FIRESTORE EM TEMPO REAL (COM FALLBACK LOCAL AUTOMÁTICO)
+       ========================================================================== */
+    function parseFirebaseConfig(raw) {
+      if (!raw) return null;
+      let text = raw.trim();
+      // Extrai apenas o bloco { ... } caso o usuário cole "const firebaseConfig = { ... };"
+      const firstBrace = text.indexOf('{');
+      const lastBrace = text.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+        text = text.slice(firstBrace, lastBrace + 1);
+      }
+      // Converte chaves JS sem aspas (apiKey: "...") em JSON válido ("apiKey": "...")
+      const jsonNormalized = text
+        .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+        .replace(/,\s*}/g, '}');
+      return JSON.parse(jsonNormalized);
+    }
+
+    async function initCloudSync(configObj) {
+      try {
+        cleanupCloudListeners();
+        if (firebaseAppInstance) {
+          await deleteApp(firebaseAppInstance).catch(() => {});
+          firebaseAppInstance = null;
+        }
+
+        firebaseAppInstance = initializeApp(configObj, 'af-mecanica-cloud-' + Date.now());
+        auth = getAuth(firebaseAppInstance);
+        db = getFirestore(firebaseAppInstance);
+
+        // Autenticação obrigatória antes de ler/gravar
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        cloudUser = auth.currentUser;
+
+        if (!cloudUser) {
+          throw new Error('Falha na autenticação com a nuvem.');
+        }
+
+        // Caminhos públicos compartilhados entre Gestor, Mecânicos e Clientes
+        const machinesCol = collection(db, 'artifacts', APP_ID, 'public', 'data', 'maquinas');
+        const osCol = collection(db, 'artifacts', APP_ID, 'public', 'data', 'ordens_servico');
+        const checklistCol = collection(db, 'artifacts', APP_ID, 'public', 'data', 'checklists');
+
+        unsubMachines = onSnapshot(machinesCol, async (snap) => {
+          if (snap.empty) {
+            // Popula frota inicial na nuvem na primeira conexão
+            for (const m of state.machines) {
+              await setDoc(doc(machinesCol, m.id), m);
+            }
+          } else {
+            state.machines = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            saveLocalState();
+            populateClientSelector();
+            renderApp();
+          }
+        }, (err) => {
+          console.error('Erro onSnapshot maquinas:', err);
+          updateSyncUI(false, 'Modo Local (Erro de permissão na nuvem)');
+        });
+
+        unsubOS = onSnapshot(osCol, async (snap) => {
+          if (snap.empty) {
+            for (const os of state.workOrders) {
+              await setDoc(doc(osCol, os.id), os);
+            }
+          } else {
+            const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            state.workOrders = list;
+            saveLocalState();
+            renderApp();
+          }
+        }, (err) => {
+          console.error('Erro onSnapshot ordens_servico:', err);
+        });
+
+        unsubChecklist = onSnapshot(checklistCol, async (snap) => {
+          if (snap.empty) {
+            for (const item of state.checklist) {
+              await setDoc(doc(checklistCol, item.id), item);
+            }
+          } else {
+            const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            list.sort((a, b) => a.id.localeCompare(b.id));
+            state.checklist = list;
+            saveLocalState();
+            renderApp();
+          }
+        }, (err) => {
+          console.error('Erro onSnapshot checklists:', err);
+        });
+
+        updateSyncUI(true, 'Modo Nuvem Ativo (Sincronizado)');
+        return true;
+      } catch (err) {
+        console.error('Falha ao iniciar Firebase:', err);
+        updateSyncUI(false, 'Modo Local (Offline)');
+        return false;
+      }
+    }
+
+    function cleanupCloudListeners() {
+      if (unsubMachines) { unsubMachines(); unsubMachines = null; }
+      if (unsubOS) { unsubOS(); unsubOS = null; }
+      if (unsubChecklist) { unsubChecklist(); unsubChecklist = null; }
+    }
+
+    window.openCloudModal = function () {
+      const savedRaw = localStorage.getItem(CLOUD_CONFIG_KEY) || '';
+      document.getElementById('cloud-config-input').value = savedRaw;
+      document.getElementById('cloud-feedback').textContent = isCloudConnected
+        ? '✅ Conectado! Seus dados estão sincronizando ao vivo entre dispositivos.'
+        : 'ℹ️ Atualmente operando no armazenamento local deste aparelho.';
+      openModal('modal-cloud');
+    };
+
+    window.saveCloudConfig = async function () {
+      const raw = document.getElementById('cloud-config-input').value.trim();
+      const feedback = document.getElementById('cloud-feedback');
+      if (!raw) {
+        feedback.textContent = '⚠️ Cole o código de configuração do projeto antes de salvar.';
+        return;
+      }
+      try {
+        const parsed = parseFirebaseConfig(raw);
+        if (!parsed || !parsed.apiKey || !parsed.projectId) {
+          feedback.textContent = '⚠️ Configuração inválida. Verifique se contém apiKey e projectId.';
+          return;
+        }
+        feedback.textContent = '⏳ Conectando e sincronizando dados...';
+        localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(parsed, null, 2));
+        const ok = await initCloudSync(parsed);
+        if (ok) {
+          closeModal('modal-cloud');
+          showToast('☁️ Nuvem conectada! Sincronização ao vivo ativada.');
+        } else {
+          feedback.textContent = '❌ Não foi possível conectar. Confira as chaves e o Login Anônimo no console.';
+        }
+      } catch (e) {
+        feedback.textContent = '❌ Formato inválido. Cole o bloco { apiKey: "...", projectId: "..." }.';
+      }
+    };
+
+    window.disconnectCloud = async function () {
+      localStorage.removeItem(CLOUD_CONFIG_KEY);
+      cleanupCloudListeners();
+      if (firebaseAppInstance) {
+        await deleteApp(firebaseAppInstance).catch(() => {});
+        firebaseAppInstance = null;
+      }
+      db = null;
+      cloudUser = null;
+      updateSyncUI(false, 'Modo Local (Offline)');
+      closeModal('modal-cloud');
+      showToast('Alternado para Modo Local (Offline).');
+    };
+
+    async function persistMachine(machine) {
+      saveLocalState();
+      if (isCloudConnected && db && cloudUser) {
+        const ref = doc(db, 'artifacts', APP_ID, 'public', 'data', 'maquinas', machine.id);
+        await setDoc(ref, machine).catch(e => console.error('Erro ao salvar máquina na nuvem:', e));
+      }
+    }
+
+    async function persistWorkOrder(os) {
+      saveLocalState();
+      if (isCloudConnected && db && cloudUser) {
+        const ref = doc(db, 'artifacts', APP_ID, 'public', 'data', 'ordens_servico', os.id);
+        await setDoc(ref, os).catch(e => console.error('Erro ao salvar OS na nuvem:', e));
+      }
+    }
+
+    async function persistChecklistItem(item) {
+      saveLocalState();
+      if (isCloudConnected && db && cloudUser) {
+        const ref = doc(db, 'artifacts', APP_ID, 'public', 'data', 'checklists', item.id);
+        await updateDoc(ref, { status: item.status }).catch(async () => {
+          await setDoc(ref, item);
+        });
+      }
+    }
+
+    async function removeMachineFromStorage(machineId) {
+      state.machines = state.machines.filter(m => m.id !== machineId);
+      const removedOS = state.workOrders.filter(o => o.machineId === machineId);
+      state.workOrders = state.workOrders.filter(o => o.machineId !== machineId);
+      saveLocalState();
+
+      if (isCloudConnected && db && cloudUser) {
+        await deleteDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'maquinas', machineId)).catch(() => {});
+        for (const os of removedOS) {
+          await deleteDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'ordens_servico', os.id)).catch(() => {});
+        }
+      }
+    }
+
+    async function removeWorkOrderFromStorage(osId) {
+      state.workOrders = state.workOrders.filter(o => o.id !== osId);
+      saveLocalState();
+
+      if (isCloudConnected && db && cloudUser) {
+        await deleteDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'ordens_servico', osId)).catch(() => {});
+      }
+    }
+
+    window.confirmarExcluirOS = function (osId) {
+      const os = state.workOrders.find(o => o.id === osId);
+      if (!os) return;
+      const m = state.machines.find(x => x.id === os.machineId);
+      document.getElementById('del-modal-title').textContent = `Apagar ${os.id}?`;
+      document.getElementById('del-modal-desc').innerHTML =
+        `Tem certeza que deseja apagar o documento <strong>${os.id} (${os.tipo || 'OS'})</strong>${m ? ` do equipamento <strong>${m.prefixo} — ${m.modelo}</strong>` : ''}?`;
+      pendingDeleteAction = async () => {
+        await removeWorkOrderFromStorage(osId);
+        renderApp();
+        showToast(`${os.id} apagada com sucesso!`);
+      };
+      openModal('modal-confirm-delete');
+    };
+
+    window.confirmarExcluirMaquina = function (machineId) {
+      const m = state.machines.find(x => x.id === machineId);
+      if (!m) return;
+      document.getElementById('del-modal-title').textContent = `Apagar ${m.prefixo}?`;
+      document.getElementById('del-modal-desc').innerHTML =
+        `Tem certeza que deseja apagar o equipamento <strong>${m.prefixo} — ${m.modelo}</strong> (${m.cliente}) e suas Ordens de Serviço vinculadas?`;
+      pendingDeleteAction = async () => {
+        await removeMachineFromStorage(machineId);
+        populateClientSelector();
+        renderApp();
+        showToast(`Equipamento ${m.prefixo} apagado!`);
+      };
+      openModal('modal-confirm-delete');
+    };
+
+    window.confirmarExcluirCliente = function (clientNameParam) {
+      const clientName = clientNameParam || document.getElementById('client-select').value;
+      if (!clientName) return;
+      const clientMachines = state.machines.filter(m => m.cliente === clientName);
+      document.getElementById('del-modal-title').textContent = 'Apagar Cliente?';
+      document.getElementById('del-modal-desc').innerHTML =
+        `Deseja apagar o cliente <strong>${clientName}</strong> junto com seus <strong>${clientMachines.length} equipamento(s)</strong> e Ordens de Serviço?`;
+      pendingDeleteAction = async () => {
+        for (const m of clientMachines) {
+          await removeMachineFromStorage(m.id);
+        }
+        populateClientSelector();
+        renderApp();
+        showToast(`Cliente ${clientName} apagado!`);
+      };
+      openModal('modal-confirm-delete');
+    };
+
+    window.executarExclusao = async function () {
+      if (typeof pendingDeleteAction === 'function') {
+        await pendingDeleteAction();
+        pendingDeleteAction = null;
+      }
+      closeModal('modal-confirm-delete');
+    };
+
+    window.resetDemoData = async function () {
+      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      saveLocalState();
+      if (isCloudConnected && db && cloudUser) {
+        for (const m of state.machines) await persistMachine(m);
+        for (const os of state.workOrders) await persistWorkOrder(os);
+        for (const c of state.checklist) await persistChecklistItem(c);
+      }
+      populateClientSelector();
+      renderApp();
+      showToast('Dados de demonstração restaurados!');
+    };
+
+    /* ==========================================================================
+       NAVEGAÇÃO, PERFIS E UTILITÁRIOS
+       ========================================================================== */
+    window.switchTab = function (tab) {
+      currentTab = tab;
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      renderApp();
+    };
+
+    window.setRole = function (role) {
+      currentRole = role;
+      document.getElementById('role-mecanico').classList.toggle('active', role === 'mecanico');
+      document.getElementById('role-cliente').classList.toggle('active', role === 'cliente');
+      document.getElementById('client-bar').classList.toggle('visible', role === 'cliente');
+      document.getElementById('fab-label').textContent = role === 'mecanico' ? 'Nova OS' : 'Solicitar Serviço';
+      populateClientSelector();
+      renderApp();
+    };
+
+    function populateClientSelector() {
+      const select = document.getElementById('client-select');
+      const clients = [...new Set(state.machines.map(m => m.cliente))];
+      const prev = select.value;
+      select.innerHTML = clients.map(c => `<option value="${c}">${c}</option>`).join('');
+      if (clients.includes(prev)) select.value = prev;
+    }
+
+    window.toggleDesktopExpand = function () {
+      document.getElementById('android-shell').classList.toggle('desktop-expanded');
+    };
+
+    function showToast(msg) {
+      const toast = document.getElementById('android-toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function getFilteredMachines() {
+      if (currentRole === 'mecanico') return state.machines;
+      const client = document.getElementById('client-select').value;
+      return state.machines.filter(m => m.cliente === client);
+    }
+
+    function getFilteredOS() {
+      if (currentRole === 'mecanico') return state.workOrders;
+      const machineIds = getFilteredMachines().map(m => m.id);
+      return state.workOrders.filter(o => machineIds.includes(o.machineId));
+    }
+
+    function getMachineMaintenanceStatus(m) {
+      const restante = m.proximaRevisao - m.atual;
+      const limiteAmarelo = m.unidade === 'km' ? 1500 : 50;
+      if (restante <= 0) {
+        return { label: `Vencida (${Math.abs(restante)}${m.unidade})`, badge: 'badge-red', color: '#ef4444', pct: 100 };
+      }
+      if (restante <= limiteAmarelo) {
+        const pct = Math.min(95, Math.max(75, 100 - Math.round((restante / m.intervalo) * 100)));
+        return { label: `Faltam ${restante}${m.unidade}`, badge: 'badge-amber', color: '#f59e0b', pct };
+      }
+      const pct = Math.min(70, Math.max(15, 100 - Math.round((restante / m.intervalo) * 100)));
+      return { label: `Em Dia (${restante}${m.unidade})`, badge: 'badge-green', color: '#10b981', pct };
+    }
+
+    /* ==========================================================================
+       RENDERIZAÇÃO DAS TELAS DO APP
+       ========================================================================== */
+    window.renderApp = function () {
+      const container = document.getElementById('app-content');
+      const machines = getFilteredMachines();
+      const orders = getFilteredOS();
+
+      const vencidas = machines.filter(m => (m.proximaRevisao - m.atual) <= 0).length;
+      const osAbertas = orders.filter(o => o.status !== 'Concluída').length;
+
+      const kpiHtml = `
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-val" style="color:#facc15;">${machines.length}</div>
+            <div class="kpi-label">Máquinas</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" style="color:${vencidas > 0 ? '#ef4444' : '#10b981'};">${vencidas}</div>
+            <div class="kpi-label">Rev. Vencida</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" style="color:#3b82f6;">${osAbertas}</div>
+            <div class="kpi-label">OS Ativas</div>
+          </div>
+        </div>
+      `;
+
+      if (currentTab === 'frota') {
+        container.innerHTML = kpiHtml + renderFrotaTab(machines);
+      } else if (currentTab === 'os') {
+        container.innerHTML = kpiHtml + renderOSTab(orders);
+      } else if (currentTab === 'checklist') {
+        container.innerHTML = renderChecklistTab(machines);
+      } else if (currentTab === 'pdf') {
+        container.innerHTML = renderRelatoriosTab(orders);
+      }
+    };
+
+    function renderFrotaTab(machines) {
+      const allClients = [...new Set(machines.map(m => m.cliente))];
+      if (workshopClientFilter !== 'ALL' && !allClients.includes(workshopClientFilter)) {
+        workshopClientFilter = 'ALL';
+      }
+
+      const visibleClients = (currentRole === 'mecanico' && workshopClientFilter !== 'ALL')
+        ? [workshopClientFilter]
+        : allClients;
+
+      const renderMachineCard = (m) => {
+        const st = getMachineMaintenanceStatus(m);
+        return `
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <span class="machine-prefix">${m.prefixo} • ${m.tipo}</span>
+                <div class="card-title">${m.modelo}</div>
+                ${m.numeroSerie ? `<div class="card-sub" style="font-family:monospace; color:#d4d4d8;">Série/Chassi: ${m.numeroSerie}</div>` : ''}
+                <div class="card-sub">Cliente: ${m.cliente}</div>
+              </div>
+              <span class="badge ${st.badge}">${st.label}</span>
+            </div>
+
+            <div class="meter-box">
+              <div class="meter-row">
+                <span style="color:#a1a1aa;">Atual: <strong style="color:#fff;">${Number(m.atual).toLocaleString('pt-BR')} ${m.unidade}</strong></span>
+                <span style="color:#a1a1aa;">Próx. Rev: <strong style="color:#facc15;">${Number(m.proximaRevisao).toLocaleString('pt-BR')} ${m.unidade}</strong></span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${st.pct}%; background:${st.color};"></div>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              ${currentRole === 'mecanico' ? `
+                <button class="btn-action" onclick="openHorimetroModal('${m.id}')">
+                  ⏱️ Atualizar ${m.unidade.toUpperCase()}
+                </button>
+              ` : ''}
+              <button class="btn-action accent" onclick="openModalNovaOS('${m.id}')">
+                🔧 ${currentRole === 'mecanico' ? 'Abrir OS' : 'Chamar Mecânico'}
+              </button>
+              ${currentRole === 'mecanico' ? `
+                <button class="btn-action danger" onclick="confirmarExcluirMaquina('${m.id}')" title="Apagar Equipamento">
+                  🗑️
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      };
+
+      return `
+        <div class="section-header">
+          <div class="section-title">Frota Separada por Cliente</div>
+          ${currentRole === 'mecanico' ? `
+            <button class="btn-small-primary" onclick="openModal('modal-nova-maquina')">
+              ＋ Máquina
+            </button>
+          ` : ''}
+        </div>
+
+        ${currentRole === 'mecanico' && allClients.length > 0 ? `
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;">
+            <button type="button" onclick="setWorkshopClientFilter('ALL')" style="background:${workshopClientFilter === 'ALL' ? '#f59e0b' : '#1c1c20'}; color:${workshopClientFilter === 'ALL' ? '#111' : '#d4d4d8'}; border:1px solid ${workshopClientFilter === 'ALL' ? '#f59e0b' : '#2f2f37'}; border-radius:999px; padding:5px 11px; font-size:11px; font-weight:800; cursor:pointer;">
+              Todos (${machines.length})
+            </button>
+            ${allClients.map(cli => {
+              const count = machines.filter(x => x.cliente === cli).length;
+              const isSelected = workshopClientFilter === cli;
+              return `
+                <span style="display:inline-flex; align-items:center; gap:5px; background:${isSelected ? 'rgba(245,158,11,0.18)' : '#1c1c20'}; border:1px solid ${isSelected ? '#f59e0b' : '#2f2f37'}; border-radius:999px; padding:4px 10px; font-size:11px; color:${isSelected ? '#facc15' : '#d4d4d8'};">
+                  <button type="button" onclick="setWorkshopClientFilter('${cli.replace(/'/g, "\\'")}')" style="background:none; border:none; color:inherit; font-weight:700; cursor:pointer;">
+                    🏢 ${cli} (${count})
+                  </button>
+                  <button type="button" onclick="confirmarExcluirCliente('${cli.replace(/'/g, "\\'")}')" style="background:none; border:none; color:#f87171; font-weight:900; cursor:pointer; padding:0 2px;" title="Apagar cliente">✕</button>
+                </span>
+              `;
+            }).join('')}
+          </div>
+        ` : ''}
+
+        ${machines.length === 0 ? `
+          <div class="card" style="text-align:center; color:#a1a1aa; padding:24px;">
+            Nenhum equipamento cadastrado no momento. Toque em <strong>＋ Máquina</strong> para adicionar.
+          </div>
+        ` : visibleClients.map(cli => {
+          const clientMachines = machines.filter(m => m.cliente === cli);
+          return `
+            <div style="margin-bottom:18px; background:rgba(255,255,255,0.02); border:1px solid #27272e; border-radius:16px; padding:11px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid #27272e;">
+                <div>
+                  <div style="font-size:13px; font-weight:900; color:#facc15;">🏢 ${cli}</div>
+                  <div style="font-size:11px; color:#a1a1aa;">${clientMachines.length} equipamento(s) cadastrado(s)</div>
+                </div>
+                ${currentRole === 'mecanico' ? `
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <button type="button" class="btn-small-primary" onclick="openModalNovaMaquinaParaCliente('${cli.replace(/'/g, "\\'")}')" title="Adicionar máquina para este cliente">
+                      ＋ Equip.
+                    </button>
+                    <button type="button" class="btn-action danger" style="padding:5px 9px;" onclick="confirmarExcluirCliente('${cli.replace(/'/g, "\\'")}')" title="Apagar cliente">
+                      🗑️
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+              <div class="cards-list">
+                ${clientMachines.map(renderMachineCard).join('')}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    window.setWorkshopClientFilter = function (cli) {
+      workshopClientFilter = cli;
+      renderApp();
+    };
+
+    window.openModalNovaMaquinaParaCliente = function (cli) {
+      openModal('modal-nova-maquina');
+      document.getElementById('maq-cliente').value = cli;
+    };
+
+    function renderOSTab(orders) {
+      return `
+        <div class="section-header">
+          <div class="section-title">Ordens de Serviço & Orçamentos</div>
+          <button class="btn-small-primary" onclick="openModalNovaOS()">
+            ＋ Nova OS
+          </button>
+        </div>
+
+        <div class="cards-list">
+          ${orders.length === 0 ? `
+            <div class="card" style="text-align:center; color:#a1a1aa; padding:24px;">
+              Nenhuma Ordem de Serviço ou Orçamento encontrado. Toque em <strong>＋ Nova OS</strong> para criar.
+            </div>
+          ` : ''}
+          ${orders.map(os => {
+            const m = state.machines.find(x => x.id === os.machineId);
+            const statusBadge = os.status === 'Concluída'
+              ? 'badge-green'
+              : os.status === 'Em Andamento'
+                ? 'badge-amber'
+                : 'badge-blue';
+            return `
+              <div class="card">
+                <div class="card-top">
+                  <div>
+                    <span class="machine-prefix">${os.id} • ${os.tipo || 'OS'}</span>
+                    <div class="card-title">${m ? `${m.prefixo} — ${m.modelo}` : 'Equipamento removido'}</div>
+                    <div class="card-sub">${m ? m.cliente : ''} • ${os.data} • Leitura: ${os.leitura}</div>
+                  </div>
+                  <span class="badge ${statusBadge}">${os.status}</span>
+                </div>
+
+                <div style="font-size:12px; color:#e4e4e7; background:#141417; border:1px solid #27272e; border-radius:10px; padding:9px 10px; line-height:1.45;">
+                  <div>${os.descricao}</div>
+                  ${os.pecas ? `<div style="font-size:11px; color:#a1a1aa; margin-top:4px;"><strong>Peças:</strong> ${os.pecas}</div>` : ''}
+                  <div style="display:flex; justify-content:space-between; margin-top:6px; padding-top:6px; border-top:1px solid #27272e; font-size:11px;">
+                    <span style="color:#a1a1aa;">Técnico: <strong style="color:#fff;">${os.mecanico || 'Absalão Santana'}</strong></span>
+                    <span style="color:#facc15; font-weight:800;">Valor: R$ ${os.valor || 'A orçar'}</span>
+                  </div>
+                </div>
+
+                <div class="card-actions">
+                  <button class="btn-action pdf" onclick="abrirPDF('${os.id}')">
+                    📄 PDF / WhatsApp
+                  </button>
+                  ${currentRole === 'mecanico' && os.status !== 'Concluída' ? `
+                    <button class="btn-action accent" onclick="avancarStatusOS('${os.id}')">
+                      ${os.status === 'Aberta' ? '▶️ Iniciar' : '✅ Concluir'}
+                    </button>
+                  ` : ''}
+                  ${currentRole === 'mecanico' ? `
+                    <button class="btn-action danger" onclick="confirmarExcluirOS('${os.id}')" title="Apagar Ordem de Serviço">
+                      🗑️
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderChecklistTab(machines) {
+      const falhas = state.checklist.filter(c => c.status === 'fail');
+      return `
+        <div class="section-header">
+          <div class="section-title">Checklist Pré-Operação</div>
+        </div>
+
+        <div class="form-group">
+          <label>Equipamento Inspecionado</label>
+          <select class="form-control" id="chk-machine-select">
+            ${machines.map(m => `<option value="${m.id}">${m.prefixo} — ${m.modelo} (${m.cliente})</option>`).join('')}
+          </select>
+        </div>
+
+        <div class="cards-list" style="margin-top:10px;">
+          ${state.checklist.map(c => `
+            <div class="checklist-item">
+              <div class="checklist-row">
+                <span style="font-size:13px; font-weight:700;">${c.item}</span>
+                <div class="chk-btns">
+                  <button class="chk-btn ok ${c.status === 'ok' ? 'selected' : ''}" onclick="setChecklistItem('${c.id}', 'ok')">OK</button>
+                  <button class="chk-btn fail ${c.status === 'fail' ? 'selected' : ''}" onclick="setChecklistItem('${c.id}', 'fail')">Falha</button>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        ${falhas.length > 0 ? `
+          <div style="margin-top:14px; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.4); border-radius:14px; padding:12px;">
+            <div style="font-size:13px; font-weight:800; color:#f87171; margin-bottom:6px;">
+              ⚠️ ${falhas.length} item(ns) com falha detectada!
+            </div>
+            <button class="btn-submit" style="width:100%; background:#ef4444; color:#fff;" onclick="gerarOSDoChecklist()">
+              Abrir OS Corretiva Agora
+            </button>
+          </div>
+        ` : `
+          <div style="margin-top:14px;">
+            <button class="btn-submit" style="width:100%;" onclick="showToast('Checklist salvo! Equipamento liberado para operação.')">
+              ✓ Salvar Inspeção Diária
+            </button>
+          </div>
+        `}
+      `;
+    }
+
+    function renderRelatoriosTab(orders) {
+      return `
+        <div class="section-header">
+          <div class="section-title">Ordens Prontas para PDF</div>
+        </div>
+        <p style="font-size:12px; color:#a1a1aa; margin-bottom:12px;">
+          Toque em qualquer Ordem de Serviço abaixo para visualizar o documento timbrado da <strong>AF Mecânica Pesada</strong>, salvar em PDF ou enviar direto no WhatsApp do cliente.
+        </p>
+        <div class="cards-list">
+          ${orders.map(os => {
+            const m = state.machines.find(x => x.id === os.machineId);
+            return `
+              <div class="card" style="flex-direction:row; align-items:center; justify-content:space-between; gap:8px;">
+                <div style="flex:1; min-width:0;">
+                  <div style="font-size:12px; font-weight:800; color:#facc15;">${os.id} • ${os.tipo || 'OS'} • ${os.data}</div>
+                  <div style="font-size:14px; font-weight:800;">${m ? `${m.prefixo} — ${m.modelo}` : ''}</div>
+                  <div style="font-size:12px; color:#a1a1aa;">${m ? m.cliente : ''} • R$ ${os.valor || '0,00'}</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                  <button class="btn-small-primary" onclick="abrirPDF('${os.id}')">
+                    📄 PDF
+                  </button>
+                  ${currentRole === 'mecanico' ? `
+                    <button class="btn-action danger" onclick="confirmarExcluirOS('${os.id}')" title="Apagar Ordem de Serviço">
+                      🗑️
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       AÇÕES DOS MODAIS, HORÍMETRO, CHECKLIST E PDF
+       ========================================================================== */
+    window.openModal = function (id) {
+      document.getElementById(id).classList.add('open');
+    };
+
+    window.closeModal = function (id) {
+      document.getElementById(id).classList.remove('open');
+    };
+
+    window.openModalNovaOS = function (preselectMachineId = '', prefillDesc = '') {
+      const machines = getFilteredMachines();
+      const select = document.getElementById('os-machine');
+      select.innerHTML = machines.map(m => `<option value="${m.id}">${m.prefixo} — ${m.modelo} (${m.cliente})</option>`).join('');
+      if (preselectMachineId) select.value = preselectMachineId;
+      document.getElementById('os-descricao').value = prefillDesc;
+      document.getElementById('os-pecas').value = '';
+      document.getElementById('os-valor').value = '';
+      document.getElementById('os-cliente-doc').value = '';
+      document.getElementById('os-cliente-end').value = '';
+      document.getElementById('os-qtd').value = '1 un';
+      document.getElementById('modal-os-heading').textContent = currentRole === 'mecanico' ? 'Novo Orçamento / Ordem de Serviço' : 'Solicitar Orçamento / Atendimento';
+      openModal('modal-nova-os');
+    };
+
+    window.salvarNovaOS = async function (e) {
+      e.preventDefault();
+      const machineId = document.getElementById('os-machine').value;
+      const m = state.machines.find(x => x.id === machineId);
+      const nextNum = 1025 + state.workOrders.length;
+      const novaOS = {
+        id: `OS-${nextNum}`,
+        machineId,
+        tipo: document.getElementById('os-tipo').value,
+        prioridade: document.getElementById('os-prioridade').value,
+        status: 'Aberta',
+        data: new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }),
+        createdAt: Date.now(),
+        leitura: m ? `${Number(m.atual).toLocaleString('pt-BR')} ${m.unidade}` : '-',
+        clienteDoc: document.getElementById('os-cliente-doc').value.trim(),
+        clienteEnd: document.getElementById('os-cliente-end').value.trim(),
+        qtd: document.getElementById('os-qtd').value.trim() || '1 un',
+        descricao: document.getElementById('os-descricao').value,
+        pecas: document.getElementById('os-pecas').value,
+        mecanico: document.getElementById('os-mecanico').value || 'Absalão Santana',
+        valor: document.getElementById('os-valor').value || 'A orçar'
+      };
+      state.workOrders.unshift(novaOS);
+      await persistWorkOrder(novaOS);
+      closeModal('modal-nova-os');
+      switchTab('os');
+      showToast(`${novaOS.id} (${novaOS.tipo}) salva com sucesso!`);
+    };
+
+    window.avancarStatusOS = async function (osId) {
+      const os = state.workOrders.find(o => o.id === osId);
+      if (!os) return;
+      os.status = os.status === 'Aberta' ? 'Em Andamento' : 'Concluída';
+      await persistWorkOrder(os);
+      renderApp();
+      showToast(`${os.id} atualizada para: ${os.status}`);
+    };
+
+    window.openHorimetroModal = function (machineId) {
+      const m = state.machines.find(x => x.id === machineId);
+      if (!m) return;
+      document.getElementById('hor-machine-id').value = m.id;
+      document.getElementById('hor-machine-name').textContent = `${m.prefixo} — ${m.modelo} (${m.cliente})`;
+      document.getElementById('hor-label').textContent = m.unidade === 'km' ? 'Novo Hodômetro (KM)' : 'Novo Horímetro (Horas)';
+      document.getElementById('hor-valor').value = m.atual;
+      document.getElementById('hor-reset-rev').checked = false;
+      openModal('modal-horimetro');
+    };
+
+    window.salvarHorimetro = async function (e) {
+      e.preventDefault();
+      const id = document.getElementById('hor-machine-id').value;
+      const novoValor = Number(document.getElementById('hor-valor').value);
+      const resetRev = document.getElementById('hor-reset-rev').checked;
+      const m = state.machines.find(x => x.id === id);
+      if (m) {
+        m.atual = novoValor;
+        if (resetRev) {
+          m.proximaRevisao = novoValor + m.intervalo;
+        }
+        await persistMachine(m);
+        renderApp();
+        showToast(`Leitura de ${m.prefixo} atualizada para ${novoValor}${m.unidade}!`);
+      }
+      closeModal('modal-horimetro');
+    };
+
+    window.salvarNovaMaquina = async function (e) {
+      e.preventDefault();
+      const atual = Number(document.getElementById('maq-atual').value);
+      const intervalo = Number(document.getElementById('maq-intervalo').value);
+      const serieVal = document.getElementById('maq-serie').value.trim().toUpperCase();
+      const nova = {
+        id: 'm' + Date.now(),
+        prefixo: document.getElementById('maq-prefixo').value.toUpperCase(),
+        tipo: document.getElementById('maq-tipo').value,
+        modelo: document.getElementById('maq-modelo').value,
+        numeroSerie: serieVal,
+        cliente: document.getElementById('maq-cliente').value,
+        unidade: document.getElementById('maq-unidade').value,
+        atual,
+        proximaRevisao: atual + intervalo,
+        intervalo
+      };
+      state.machines.unshift(nova);
+      await persistMachine(nova);
+      populateClientSelector();
+      closeModal('modal-nova-maquina');
+      document.getElementById('maq-serie').value = '';
+      renderApp();
+      showToast(`Equipamento ${nova.prefixo} cadastrado!`);
+    };
+
+    window.setChecklistItem = async function (id, status) {
+      const item = state.checklist.find(c => c.id === id);
+      if (item) {
+        item.status = status;
+        await persistChecklistItem(item);
+        renderApp();
+      }
+    };
+
+    window.gerarOSDoChecklist = function () {
+      const machineId = document.getElementById('chk-machine-select').value;
+      const falhas = state.checklist.filter(c => c.status === 'fail').map(c => c.item).join('; ');
+      openModalNovaOS(machineId, `Falha identificada no Checklist Pré-Operação: ${falhas}`);
+    };
+
+    /* ==========================================================================
+       GERAÇÃO DE ARQUIVO .PDF REAL E ENVIO DIRETO NO WHATSAPP
+       ========================================================================== */
+    window.abrirPDF = function (osId) {
+      const os = state.workOrders.find(o => o.id === osId);
+      if (!os) return;
+      currentPdfOS = os;
+      const m = state.machines.find(x => x.id === os.machineId);
+
+      const valorFormatado = os.valor && os.valor !== 'A orçar' ? `R$ ${os.valor}` : 'A orçar';
+
+      document.getElementById('pdf-os-id').textContent = os.id.replace('OS-', 'Nº ');
+      document.getElementById('pdf-doc-tipo').textContent = (os.tipo || 'ORÇAMENTO').toUpperCase();
+      document.getElementById('pdf-os-data').textContent = os.data;
+      document.getElementById('pdf-cliente').textContent = m ? m.cliente : '-';
+      document.getElementById('pdf-status').textContent = os.status.toUpperCase();
+
+      const docRow = document.getElementById('pdf-cliente-doc-row');
+      if (os.clienteDoc) {
+        docRow.style.display = 'block';
+        document.getElementById('pdf-cliente-doc').textContent = os.clienteDoc;
+      } else {
+        docRow.style.display = 'none';
+      }
+
+      const endRow = document.getElementById('pdf-cliente-end-row');
+      if (os.clienteEnd) {
+        endRow.style.display = 'block';
+        document.getElementById('pdf-cliente-end').textContent = os.clienteEnd;
+      } else {
+        endRow.style.display = 'none';
+      }
+
+      document.getElementById('pdf-equipamento').textContent = m ? `${m.prefixo} — ${m.modelo}` : '-';
+      document.getElementById('pdf-serie').textContent = (m && m.numeroSerie) ? `(Série: ${m.numeroSerie})` : '';
+      document.getElementById('pdf-leitura').textContent = os.leitura;
+
+      document.getElementById('pdf-descricao').textContent = os.descricao;
+      document.getElementById('pdf-pecas-wrap').textContent = os.pecas ? `Peças/Insumos: ${os.pecas}` : '';
+      document.getElementById('pdf-qtd').textContent = os.qtd || '1 un';
+      document.getElementById('pdf-valor-unit').textContent = valorFormatado;
+      document.getElementById('pdf-valor').textContent = valorFormatado;
+      document.getElementById('pdf-total-resumo').textContent = valorFormatado;
+      document.getElementById('pdf-final-resumo').textContent = valorFormatado;
+
+      document.getElementById('pdf-mecanico').textContent = os.mecanico || 'Absalão Santana';
+      document.getElementById('pdf-rodape-obs').textContent = os.tipo === 'Recibo'
+        ? 'Confirmamos o recebimento total dos produtos/serviços descritos neste documento.'
+        : 'Orçamento válido por 10 dias. Sujeito à aprovação do cliente.';
+      document.getElementById('pdf-sig-cliente').textContent = m ? m.cliente : 'Cliente';
+
+      openModal('modal-pdf');
+    };
+
+    window.gerarECompartilharArquivoPDF = async function (compartilharWhatsApp = true) {
+      if (!currentPdfOS) return;
+      const os = currentPdfOS;
+      const m = state.machines.find(x => x.id === os.machineId);
+      const element = document.getElementById('pdf-document');
+      const prefixoLimpo = m ? m.prefixo.replace(/[^a-zA-Z0-9_-]/g, '') : 'Equipamento';
+      const tipoLimpo = (os.tipo || 'Orcamento').replace(/[^a-zA-Z0-9_-]/g, '');
+      const fileName = `AF_Mecanica_${tipoLimpo}_${os.id}_${prefixoLimpo}.pdf`;
+
+      const btnShare = document.getElementById('btn-share-pdf-real');
+      const btnDown = document.getElementById('btn-download-pdf-real');
+      const origShare = btnShare.innerHTML;
+      const origDown = btnDown.innerHTML;
+
+      try {
+        if (compartilharWhatsApp) {
+          btnShare.textContent = '⏳ Gerando arquivo PDF...';
+        } else {
+          btnDown.textContent = '⏳ Gerando arquivo PDF...';
+        }
+
+        if (typeof html2pdf === 'undefined') {
+          window.print();
+          return;
+        }
+
+        const opt = {
+          margin: 8,
+          filename: fileName,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        const worker = html2pdf().set(opt).from(element);
+        const pdfBlob = await worker.outputPdf('blob');
+        const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+
+        if (compartilharWhatsApp && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+          await navigator.share({
+            title: `${os.tipo || 'Orçamento'} ${os.id} — AF Mecânica Pesada`,
+            text: `Segue em anexo o PDF (${os.tipo || 'Orçamento'} ${os.id}) da AF Mecânica Pesada.`,
+            files: [pdfFile]
+          });
+          showToast('Arquivo PDF enviado com sucesso!');
+        } else {
+          await worker.save();
+          if (compartilharWhatsApp) {
+            const textoWhats = encodeURIComponent(
+              `*AF MECÂNICA PESADA — ${(os.tipo || 'ORÇAMENTO').toUpperCase()}*\n` +
+              `📄 *Documento:* ${os.id}\n` +
+              `🚜 *Equipamento:* ${m ? `${m.prefixo} - ${m.modelo}` : '-'}\n` +
+              `💰 *Valor Total:* R$ ${os.valor || 'A orçar'}\n\n` +
+              `_(O arquivo *${fileName}* foi salvo no seu aparelho para anexar aqui)_`
+            );
+            showToast('PDF baixado! Abrindo WhatsApp para anexar...');
+            setTimeout(() => {
+              window.open(`https://wa.me/?text=${textoWhats}`, '_blank');
+            }, 800);
+          } else {
+            showToast(`PDF ${fileName} baixado no aparelho!`);
+          }
+        }
+      } catch (err) {
+        console.error('Erro ao gerar PDF:', err);
+        window.print();
+      } finally {
+        btnShare.innerHTML = origShare;
+        btnDown.innerHTML = origDown;
+      }
+    };
+
+    // Atualiza relógio da barra Android
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('android-clock').textContent =
+        now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+    setInterval(updateClock, 15000);
+    updateClock();
+
+    // Inicializa interface imediatamente e tenta conectar à nuvem se já houver configuração
+    populateClientSelector();
+    renderApp();
+
+    (async function bootCloud() {
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const envCfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+          await initCloudSync(envCfg);
+          return;
+        }
+        const savedCfg = localStorage.getItem(CLOUD_CONFIG_KEY);
+        if (savedCfg) {
+          const parsed = parseFirebaseConfig(savedCfg);
+          if (parsed && parsed.apiKey) {
+            await initCloudSync(parsed);
+          }
+        }
+      } catch (e) {
+        updateSyncUI(false, 'Modo Local (Offline)');
+      }
+    })();
+  </script>
+</body>
+</html>
